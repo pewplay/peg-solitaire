@@ -2,12 +2,20 @@
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Peg Solitaire",
   "description": "Jump marbles over each other on a turned wooden board until only one is left. Classic Peg Solitaire with three boards, free in your browser.",
-  "about": "Peg Solitaire is a puzzle that has been played for more than three hundred years, often with glass marbles on a round wooden board. The board is full of marbles except for one empty hole, and the goal is to remove them one by one until a single marble remains.\n\nThe only move is a jump. Pick a marble, jump it over a neighbouring marble in a straight line, and land in the empty hole directly beyond. The marble you jumped over is removed and rolls into the groove around the board. You cannot jump diagonally on the cross boards, and you cannot jump into a hole that is already filled.\n\nThe English board has 33 holes in a cross shape and starts with the center empty; finishing with one marble right in the center is the classic perfect solution. The European board adds four extra holes and starts from a different spot, and the small triangle is a quick fifteen-hole warm-up. Undo is always available, so you can explore freely.",
-  "howToPlay": "Tap a marble that can move, then tap the highlighted empty hole to jump. The marble you jump over is removed. Keep jumping until no move is left. One marble left is a perfect game; one marble in the center of the English board is the best of all.",
+  "about": "Peg Solitaire is a puzzle that has been played for more than three hundred years, often with glass marbles on a round wooden board. The board is full of marbles except for one empty hole, and the goal is to remove them one by one until a single marble remains.\n\nThe only move is a jump. Pick a marble, jump it over a neighbouring marble in a straight line, and land in the empty hole directly beyond. The marble you jumped over is removed and rolls into the groove around the board. You cannot jump diagonally on the cross boards, and you cannot jump into a hole that is already filled.\n\nThe English board has 33 holes in a cross shape and starts with the center empty; finishing with one marble right in the center is the classic perfect solution. The European board adds four extra holes and starts with the hole above the center empty, and the small triangle is a quick fifteen-hole warm-up with diagonal jumps. All three boards can be finished with a single marble. Undo and Hint are always available, so you can explore freely: Hint shows the next jump of a one-marble solution whenever one still exists.",
+  "howToPlay": "Tap a marble that can move, then tap the highlighted empty hole to jump. The marble you jump over is removed. Keep jumping until no move is left. One marble left is a perfect game; one marble in the center of the English board is the best of all. Stuck? Hint shows the next jump of a one-marble solution.",
   "controls": [
     {
       "input": "Tap / Click",
       "action": "Select a marble, then its landing hole"
+    },
+    {
+      "input": "Arrow keys + Enter",
+      "action": "Move the cursor and select or jump"
+    },
+    {
+      "input": "H",
+      "action": "Hint: next jump of a one-marble solution"
     },
     {
       "input": "Z",
@@ -35,7 +43,11 @@
     },
     {
       "question": "Why does the European board start with a different hole?",
-      "answer": "With the center empty, the 37-hole board cannot be reduced to one marble, so the game starts from a hole that allows a solution."
+      "answer": "With the center empty, the 37-hole board cannot be reduced to one marble, so the game starts with the hole above the center empty, which allows a one-marble finish."
+    },
+    {
+      "question": "What does Hint do?",
+      "answer": "Hint searches for a finish with a single marble from your current position and rings the next marble to jump. If no one-marble finish exists any more, it tells you to undo."
     }
   ],
   "category": "Puzzle",
@@ -49,11 +61,11 @@
   "author": "PewPlay",
   "playMode": "SinglePlayer",
   "orientation": "any",
-  "cover": "cover.jpg",
+  "cover": "cover.png",
   "screenshots": [
-    "screenshots/1.jpg",
-    "screenshots/2.jpg",
-    "screenshots/3.jpg"
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
   ],
   "added": "2026-12-01",
   "draft": false
