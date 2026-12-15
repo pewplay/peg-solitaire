@@ -1,36 +1,119 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2a1a10">
   <title>Peg Solitaire</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <style>:root { --bg: #2a1a10; --accent: #f0b429; }</style>
 </head>
 <body>
-  <main id="game-container">
-    <canvas id="game" aria-label="Peg Solitaire game area"></canvas>
+  <!-- Original PewPlay mark: blue marbles on a round wooden board, one empty center hole. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-peg" viewBox="0 0 100 100">
+        <rect width="100" height="100" rx="20" fill="#2a1a10"/>
+        <circle cx="50" cy="50" r="42" fill="#b07a45"/>
+        <circle cx="50" cy="50" r="42" fill="none" stroke="#7a4b22" stroke-width="3"/>
+        <circle cx="50" cy="50" r="34" fill="none" stroke="rgba(60,30,10,.35)" stroke-width="2"/>
+        <g fill="#4f8fc8">
+          <circle cx="38" cy="26" r="6"/><circle cx="50" cy="26" r="6"/><circle cx="62" cy="26" r="6"/>
+          <circle cx="26" cy="38" r="6"/><circle cx="38" cy="38" r="6"/><circle cx="62" cy="38" r="6"/><circle cx="74" cy="38" r="6"/>
+          <circle cx="26" cy="50" r="6"/><circle cx="38" cy="50" r="6"/><circle cx="62" cy="50" r="6"/><circle cx="74" cy="50" r="6"/>
+          <circle cx="26" cy="62" r="6"/><circle cx="38" cy="62" r="6"/><circle cx="50" cy="62" r="6"/><circle cx="62" cy="62" r="6"/><circle cx="74" cy="62" r="6"/>
+          <circle cx="38" cy="74" r="6"/><circle cx="50" cy="74" r="6"/><circle cx="62" cy="74" r="6"/>
+        </g>
+        <circle cx="50" cy="38" r="5" fill="#4a2c12"/>
+        <circle cx="50" cy="50" r="5.5" fill="#4a2c12" stroke="#ffd166" stroke-width="2"/>
+        <g fill="#dff1ff"><circle cx="36" cy="24" r="2"/><circle cx="48" cy="60" r="2"/><circle cx="60" cy="36" r="2"/></g>
+      </symbol>
+    </defs>
+  </svg>
 
-    <div class="topbar">
-      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
-      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+  <main id="app">
+    <canvas id="game" role="img" aria-label="A round wooden board full of blue marbles with one empty hole. Tap a marble that can jump over a neighbour into an empty hole; the marble you jump over is removed. Finish with a single marble."></canvas>
+    <p id="sr-status" class="sr-only" aria-live="polite"></p>
+
+    <div id="hud" class="hidden">
+      <span id="hud-board" class="chip">● English</span>
+      <span id="hud-pegs" class="chip">32 pegs left</span>
+      <span id="hud-best" class="chip">Best –</span>
     </div>
 
-    <!-- Menu / pausa / fine partita -->
-    <div id="overlay" class="overlay">
-      <div class="overlay-content">
-        <h1 id="overlay-title"></h1>
-        <p id="overlay-text"></p>
-        <div id="overlay-choices"></div>
-        <div id="overlay-buttons"></div>
+    <div id="corner" class="hidden">
+      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <p id="msg" class="hidden" role="status"></p>
+
+    <div id="actions" class="hidden">
+      <button id="btn-undo" class="act-btn" type="button">↩ Undo</button>
+      <button id="btn-hint" class="act-btn primary" type="button">★ Hint</button>
+      <button id="btn-restart" class="act-btn" type="button">Restart</button>
+    </div>
+    <p id="keys-hint" class="hidden">Tap a marble, then a glowing hole · Arrows + Enter · H hint · Z undo · Esc pause</p>
+
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-peg"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Peg Solitaire</h1>
+            <p class="pp-start-lead">Jump a marble over its neighbour into an empty hole to remove the one you jumped. Finish with a <strong>single marble</strong> — in the center if you can.</p>
+          </div>
+        </header>
+
+        <button id="btn-continue" class="pp-btn primary hidden" type="button">Continue game</button>
+
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#2a1a10"/><circle cx="80" cy="45" r="40" fill="#b07a45"/><circle cx="80" cy="45" r="40" fill="none" stroke="#7a4b22" stroke-width="3"/><g fill="#4f8fc8"><circle cx="68" cy="21" r="5"/><circle cx="80" cy="21" r="5"/><circle cx="92" cy="21" r="5"/><circle cx="56" cy="33" r="5"/><circle cx="68" cy="33" r="5"/><circle cx="80" cy="33" r="5"/><circle cx="92" cy="33" r="5"/><circle cx="104" cy="33" r="5"/><circle cx="56" cy="45" r="5"/><circle cx="68" cy="45" r="5"/><circle cx="92" cy="45" r="5"/><circle cx="104" cy="45" r="5"/><circle cx="56" cy="57" r="5"/><circle cx="68" cy="57" r="5"/><circle cx="80" cy="57" r="5"/><circle cx="92" cy="57" r="5"/><circle cx="104" cy="57" r="5"/><circle cx="68" cy="69" r="5"/><circle cx="80" cy="69" r="5"/><circle cx="92" cy="69" r="5"/></g><circle cx="80" cy="45" r="4.5" fill="#4a2c12" stroke="#ffd166" stroke-width="2"/></svg>
+            <h2 class="pp-mode-title">● English</h2>
+            <p class="pp-mode-text">The classic 33-hole cross, center empty. <span id="badge-0"></span></p>
+            <button id="btn-board-0" class="pp-btn primary" type="button">Play English</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#2a1a10"/><circle cx="80" cy="45" r="40" fill="#a06a3a"/><circle cx="80" cy="45" r="40" fill="none" stroke="#6e421e" stroke-width="3"/><g fill="#4f8fc8"><circle cx="68" cy="21" r="5"/><circle cx="80" cy="21" r="5"/><circle cx="92" cy="21" r="5"/><circle cx="56" cy="33" r="5"/><circle cx="68" cy="33" r="5"/><circle cx="92" cy="33" r="5"/><circle cx="104" cy="33" r="5"/><circle cx="50" cy="45" r="5"/><circle cx="62" cy="45" r="5"/><circle cx="74" cy="45" r="5"/><circle cx="86" cy="45" r="5"/><circle cx="98" cy="45" r="5"/><circle cx="110" cy="45" r="5"/><circle cx="56" cy="57" r="5"/><circle cx="68" cy="57" r="5"/><circle cx="80" cy="57" r="5"/><circle cx="92" cy="57" r="5"/><circle cx="104" cy="57" r="5"/><circle cx="68" cy="69" r="5"/><circle cx="80" cy="69" r="5"/><circle cx="92" cy="69" r="5"/></g><circle cx="80" cy="33" r="4.5" fill="#4a2c12" stroke="#ffd166" stroke-width="2"/></svg>
+            <h2 class="pp-mode-title">■ European</h2>
+            <p class="pp-mode-text">37 holes with extra corners, a harder board. <span id="badge-1"></span></p>
+            <button id="btn-board-1" class="pp-btn primary" type="button">Play European</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#2a1a10"/><circle cx="80" cy="45" r="40" fill="#b07a45"/><circle cx="80" cy="45" r="40" fill="none" stroke="#7a4b22" stroke-width="3"/><g fill="#4f8fc8"><circle cx="72" cy="31" r="5.5"/><circle cx="88" cy="31" r="5.5"/><circle cx="64" cy="44" r="5.5"/><circle cx="80" cy="44" r="5.5"/><circle cx="96" cy="44" r="5.5"/><circle cx="56" cy="57" r="5.5"/><circle cx="72" cy="57" r="5.5"/><circle cx="88" cy="57" r="5.5"/><circle cx="104" cy="57" r="5.5"/><circle cx="48" cy="70" r="5.5"/><circle cx="64" cy="70" r="5.5"/><circle cx="80" cy="70" r="5.5"/><circle cx="96" cy="70" r="5.5"/><circle cx="112" cy="70" r="5.5"/></g><circle cx="80" cy="18" r="4.5" fill="#4a2c12" stroke="#ffd166" stroke-width="2"/></svg>
+            <h2 class="pp-mode-title">▲ Triangle</h2>
+            <p class="pp-mode-text">15 holes, a quick warm-up with diagonal jumps. <span id="badge-2"></span></p>
+            <button id="btn-board-2" class="pp-btn primary" type="button">Play Triangle</button>
+          </article>
+        </div>
+
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-peg"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Peg Solitaire</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Restart board</button>
+          <button id="ov-menu" class="pp-btn" type="button">Main menu</button>
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
-  <script>window.PP_INFO = {"howToPlay": "Tap a marble that can move, then tap the highlighted empty hole to jump. The marble you jump over is removed. Keep jumping until no move is left. One marble left is a perfect game; one marble in the center of the English board is the best of all.", "controls": [{"input": "Tap / Click", "action": "Select a marble, then its landing hole"}, {"input": "Z", "action": "Undo"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Clear the arms of the cross one at a time instead of jumping all over the board.", "Avoid leaving single marbles stranded far from the others.", "Work in pairs: many solutions remove marbles in groups of three or six.", "Undo freely: the best solutions are found by experimenting."]};</script>
-  <script src="kit.js"></script>
-  <script src="art.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
