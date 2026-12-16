@@ -20,22 +20,26 @@
 //  anche a partita finita, tastiera completa con cursore, mosse
 //  invalide spiegate, pausa vera e automatica, aria-live.
 //  Niente piu' kit.js/art.js: disegno e suoni WebAudio qui dentro.
+//  Rifacimento profondo: tavolo in feltro verde, tavola di noce e
+//  biglie cobalto; zero barre, pannello tavola alto-sinistra,
+//  biglie rimaste grandi alto-centro, fullscreen rosso alto-destra
+//  anche in menu, niente pillole/chip. Tocca la tavola per giocare.
 // ================================================================
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var canvas = $('game'), ctx = canvas.getContext('2d');
   var startEl = $('start'), overlayEl = $('overlay'),
-      hudEl = $('hud'), cornerEl = $('corner'), actionsEl = $('actions'),
+      hudEl = $('hud-mode'), scoreEl = $('scoreboard'), actionsEl = $('actions'),
       keysHint = $('keys-hint'), msgEl = $('msg'), srEl = $('sr-status');
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   var BOARDS = [
-    { label: 'English', mark: '●', desc: 'The classic 33-hole cross',
+    { label: 'English', mark: '●', desc: '33 holes · center empty',
       shape: ['..###..', '..###..', '#######', '###o###', '#######', '..###..', '..###..'] },
-    { label: 'European', mark: '■', desc: '37 holes, with extra corners',
+    { label: 'European', mark: '■', desc: '37 holes · extra corners',
       shape: ['..###..', '.#####.', '###o###', '#######', '#######', '.#####.', '..###..'] },
-    { label: 'Triangle', mark: '▲', desc: '15 holes, a quick warm-up', tri: true }
+    { label: 'Triangle', mark: '▲', desc: '15 holes · diagonal jumps', tri: true }
   ];
 
   var store = {
@@ -138,10 +142,12 @@
   }
 
   function updateHud() {
-    $('hud-board').textContent = BOARDS[boardIdx].mark + ' ' + BOARDS[boardIdx].label;
-    $('hud-pegs').textContent = left() + (left() === 1 ? ' peg' : ' pegs') + ' left · ' + history.length + ' jumps';
+    $('hud-board').textContent = BOARDS[boardIdx].mark + ' ' + BOARDS[boardIdx].label + ' board';
+    $('hud-board-sub').textContent = BOARDS[boardIdx].desc;
+    $('sb-pegs').textContent = left();
     var b = bestOf(boardIdx);
-    $('hud-best').textContent = 'Best ' + (b === null ? '–' : b + ' left');
+    $('sb-best').textContent = b === null ? '–' : b;
+    $('sb-jumps').textContent = history.length + (history.length === 1 ? ' jump' : ' jumps');
     $('btn-undo').disabled = !history.length;
     $('btn-undo').style.opacity = history.length ? '1' : '.45';
   }
@@ -151,7 +157,8 @@
     var inGame = s !== 'start';
     startEl.classList.toggle('hidden', inGame);
     hudEl.classList.toggle('hidden', !inGame);
-    cornerEl.classList.toggle('hidden', !inGame);
+    scoreEl.classList.toggle('hidden', !inGame);
+    $('btn-pause').classList.toggle('hidden', !inGame);
     actionsEl.classList.toggle('hidden', !inGame);
     keysHint.classList.toggle('hidden', !inGame);
     overlayEl.classList.toggle('hidden', !(s === 'pause' || s === 'over'));
@@ -348,7 +355,9 @@
   // ── geometria e disegno ──
   function layout() {
     var W = geo.W, H = geo.H;
-    var top = 64, bottom = 118;
+    var portrait = W <= 640;
+    var top = portrait ? 150 : (H <= 520 ? 72 : 112);
+    var bottom = portrait ? 96 : (H <= 520 ? 68 : 92);
     var minX = Math.min.apply(null, holes.map(function (h) { return h.x; }));
     var maxX = Math.max.apply(null, holes.map(function (h) { return h.x; }));
     var minY = Math.min.apply(null, holes.map(function (h) { return h.y; }));
@@ -357,7 +366,7 @@
     var rad = Math.max.apply(null, holes.map(function (h) {
       return Math.hypot(h.x - mx, h.y - my);
     })) + 0.95;
-    var size = Math.min(W - 32, H - top - bottom, 720);
+    var size = Math.min(W - 32, H - top - bottom, 780);
     var u = size / (rad * 2);
     geo.u = u; geo.R = rad * u;
     geo.cx = W / 2 - mx * u;
@@ -377,7 +386,10 @@
     g.addColorStop(1, '#1d4e79');
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    ctx.strokeStyle = 'rgba(223,241,255,.55)';
+    ctx.lineWidth = Math.max(1, r * 0.14); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(x, y, r * 0.58, 3.4, 5.4); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
     ctx.beginPath(); ctx.arc(x - r * 0.35, y - r * 0.42, r * 0.18, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
@@ -386,11 +398,22 @@
     var W = geo.W, H = geo.H;
     if (!W) return;
     var light = document.documentElement.getAttribute('data-theme') === 'light';
-    var bg = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.75);
-    if (light) { bg.addColorStop(0, '#f7ecd8'); bg.addColorStop(1, '#e3d0ae'); }
-    else { bg.addColorStop(0, '#3a2416'); bg.addColorStop(1, '#1d1108'); }
+    var bg = ctx.createRadialGradient(W / 2, H * 0.42, 0, W / 2, H / 2, Math.max(W, H) * 0.78);
+    if (light) { bg.addColorStop(0, '#f3e5c8'); bg.addColorStop(0.6, '#e8d5ae'); bg.addColorStop(1, '#cdb181'); }
+    else { bg.addColorStop(0, '#256e49'); bg.addColorStop(0.55, '#1d5c3d'); bg.addColorStop(1, '#0e3320'); }
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
+    // felt / linen grain, deterministic so it never shimmers
+    ctx.fillStyle = light ? 'rgba(120,90,40,.07)' : 'rgba(255,248,232,.05)';
+    for (var gi = 0; gi < 260; gi++) {
+      var gx = ((gi * 197) % 997) / 997 * W, gy = ((gi * 389) % 991) / 991 * H;
+      ctx.fillRect(gx, gy, 2.4, 1.2);
+    }
+    // walnut table edge along the bottom
+    ctx.fillStyle = light ? '#a97a45' : '#4a2f16';
+    ctx.fillRect(0, H - 14, W, 14);
+    ctx.fillStyle = 'rgba(255,225,180,.35)';
+    ctx.fillRect(0, H - 14, W, 2);
     if (!holes.length) build(boardIdx);
     layout();
     var u = geo.u, R = geo.R, bx = geo.bx, by = geo.by;
@@ -415,12 +438,19 @@
     ctx.strokeStyle = 'rgba(40,20,5,.65)';
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(bx, by, R - 1.5, 0, Math.PI * 2); ctx.stroke();
+    // groove that collects the removed marbles + brass inlay
+    ctx.strokeStyle = 'rgba(60,32,10,.5)';
+    ctx.lineWidth = Math.max(6, u * 0.42);
+    ctx.beginPath(); ctx.arc(bx, by, R - u * 0.34, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(217,164,65,.75)';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(bx, by, R - u * 0.58, 0, Math.PI * 2); ctx.stroke();
 
     // canalina con le biglie tolte
     var removed = holes.length - 1 - left();
     for (var q = 0; q < removed; q++) {
       var a = -Math.PI / 2 + (q + 0.5) * (Math.PI * 2 / (holes.length + 2));
-      marble(bx + Math.cos(a) * (R - u * 0.34), by + Math.sin(a) * (R - u * 0.34), u * 0.19, '#8fb8d8');
+      marble(bx + Math.cos(a) * (R - u * 0.34), by + Math.sin(a) * (R - u * 0.34), u * 0.16, '#8fb8d8');
     }
 
     var targets = sel >= 0 ? movesFrom(sel).map(function (m) { return m[2]; }) : [];
@@ -567,6 +597,7 @@
   document.addEventListener('keydown', function (ev) {
     var code = ev.code;
     if (code === 'KeyM') { toggleSound(); return; }
+    if (code === 'Escape' && fsElement()) return; // Esc esce dal fullscreen, niente pausa
     if (screen === 'play') {
       if (code === 'Escape' || code === 'KeyP') { ev.preventDefault(); pauseGame(); }
       else if (code === 'KeyZ') undo();
@@ -617,6 +648,33 @@
     else if (screen === 'over') undo();
   });
   $('ov-menu').addEventListener('click', function () { this.blur(); saveGame(); setScreen('start'); });
+
+  // ── fullscreen: pulsante rosso dentro il gioco, anche in menu ──
+  // Safari iPhone non ha il fullscreen degli elementi: pulsante nascosto.
+  // Se la richiesta viene rifiutata (iframe senza allowfullscreen) si nasconde.
+  var btnFs = $('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function () {
+    this.blur();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
 
   // ── loop e resize ──
   var lastT = 0;
