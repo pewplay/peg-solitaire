@@ -2,8 +2,8 @@
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Peg Solitaire",
   "description": "Jump marbles over each other on a turned wooden board until only one is left. Classic Peg Solitaire with three boards, free in your browser.",
-  "about": "Peg Solitaire is a puzzle that has been played for more than three hundred years, often with glass marbles on a round wooden board. The board is full of marbles except for one empty hole, and the goal is to remove them one by one until a single marble remains.\n\nThe only move is a jump. Pick a marble, jump it over a neighbouring marble in a straight line, and land in the empty hole directly beyond. The marble you jumped over is removed and rolls into the groove around the board. You cannot jump diagonally on the cross boards, and you cannot jump into a hole that is already filled.\n\nThe English board has 33 holes in a cross shape and starts with the center empty; finishing with one marble right in the center is the classic perfect solution. The European board adds four extra holes and starts with the hole above the center empty, and the small triangle is a quick fifteen-hole warm-up with diagonal jumps. All three boards can be finished with a single marble. Undo and Hint are always available, so you can explore freely: Hint shows the next jump of a one-marble solution whenever one still exists.",
-  "howToPlay": "Tap a marble that can move, then tap the highlighted empty hole to jump. The marble you jump over is removed. Keep jumping until no move is left. One marble left is a perfect game; one marble in the center of the English board is the best of all. Stuck? Hint shows the next jump of a one-marble solution.",
+  "about": "Peg Solitaire is a puzzle that has been played for more than three hundred years, often with glass marbles on a round wooden board. Here it sits on a green felt table, cobalt marbles on turned walnut, with the marbles you remove collecting in the groove around the rim. The board is full of marbles except for one empty hole, and the goal is to remove them one by one until a single marble remains.\n\nThe only move is a jump. Pick a marble, jump it over a neighbouring marble in a straight line, and land in the empty hole directly beyond. The marble you jumped over is removed and rolls into the groove around the board. You cannot jump diagonally on the cross boards, and you cannot jump into a hole that is already filled.\n\nThe English board has 33 holes in a cross shape and starts with the center empty; finishing with one marble right in the center is the classic perfect solution. The European board adds four extra holes and starts with the hole above the center empty, and the small triangle is a quick fifteen-hole warm-up with diagonal jumps. All three boards can be finished with a single marble. Undo and Hint are always available, so you can explore freely: Hint shows the next jump of a one-marble solution whenever one still exists.",
+  "howToPlay": "Tap a marble that can move, then tap the highlighted empty hole to jump. The marble you jump over is removed. The big board at the top counts the pegs left and your best finish. Keep jumping until no move is left. One marble left is a perfect game; one marble in the center of the English board is the best of all. Stuck? Hint shows the next jump of a one-marble solution, and Undo is always free. The red button top-right is fullscreen.",
   "controls": [
     {
       "input": "Tap / Click",
@@ -23,7 +23,11 @@
     },
     {
       "input": "Esc / P",
-      "action": "Pause"
+      "action": "Pause (in fullscreen, Esc exits fullscreen first)"
+    },
+    {
+      "input": "Red button (top-right)",
+      "action": "Enter or exit fullscreen"
     }
   ],
   "tips": [
@@ -48,6 +52,10 @@
     {
       "question": "What does Hint do?",
       "answer": "Hint searches for a finish with a single marble from your current position and rings the next marble to jump. If no one-marble finish exists any more, it tells you to undo."
+    },
+    {
+      "question": "Can I play Peg Solitaire fullscreen on a phone?",
+      "answer": "Tap the red button at the top right. On iPhone Safari, which does not offer fullscreen for games, the button is hidden and the board already fills the screen. Tap a marble, then a glowing hole, to jump."
     }
   ],
   "category": "Puzzle",

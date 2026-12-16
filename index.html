@@ -3,19 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#2a1a10">
+  <meta name="theme-color" content="#173d2a">
   <title>Peg Solitaire</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="ui/pewplay-estetica.css">
 </head>
 <body>
   <!-- Original PewPlay mark: blue marbles on a round wooden board, one empty center hole. -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
       <symbol id="i-peg" viewBox="0 0 100 100">
-        <rect width="100" height="100" rx="20" fill="#2a1a10"/>
+        <rect width="100" height="100" rx="20" fill="#173d2a"/>
         <circle cx="50" cy="50" r="42" fill="#b07a45"/>
         <circle cx="50" cy="50" r="42" fill="none" stroke="#7a4b22" stroke-width="3"/>
         <circle cx="50" cy="50" r="34" fill="none" stroke="rgba(60,30,10,.35)" stroke-width="2"/>
@@ -37,14 +36,29 @@
     <canvas id="game" role="img" aria-label="A round wooden board full of blue marbles with one empty hole. Tap a marble that can jump over a neighbour into an empty hole; the marble you jump over is removed. Finish with a single marble."></canvas>
     <p id="sr-status" class="sr-only" aria-live="polite"></p>
 
-    <div id="hud" class="hidden">
-      <span id="hud-board" class="chip">● English</span>
-      <span id="hud-pegs" class="chip">32 pegs left</span>
-      <span id="hud-best" class="chip">Best –</span>
+    <div id="hud-mode" class="hidden">
+      <div class="mode-name" id="hud-board">● English board</div>
+      <div class="mode-sub" id="hud-board-sub">33 holes · center empty</div>
     </div>
 
-    <div id="corner" class="hidden">
-      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+    <div id="scoreboard" class="hidden" aria-live="off">
+      <div class="sb-side left">
+        <div class="sb-name">Pegs left</div>
+        <div class="sb-score" id="sb-pegs">32</div>
+      </div>
+      <div class="sb-mid"><span>FINISH WITH ONE</span><span class="sb-star">★ center is perfect</span></div>
+      <div class="sb-side right">
+        <div class="sb-name">Best</div>
+        <div class="sb-score" id="sb-best">–</div>
+        <div class="sb-jumps" id="sb-jumps">0 jumps</div>
+      </div>
+    </div>
+
+    <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-pause" class="pp-iconbtn hidden" type="button" aria-label="Pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
       </button>
       <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
@@ -67,7 +81,7 @@
           <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-peg"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Peg Solitaire</h1>
-            <p class="pp-start-lead">Jump a marble over its neighbour into an empty hole to remove the one you jumped. Finish with a <strong>single marble</strong> — in the center if you can.</p>
+            <p class="pp-start-lead">Jump a marble over its neighbour into an empty hole to remove the one you jumped. Finish with a <strong>single marble</strong> — in the center if you can. Tap the board to play; the red button top-right is fullscreen.</p>
           </div>
         </header>
 
@@ -75,19 +89,19 @@
 
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#2a1a10"/><circle cx="80" cy="45" r="40" fill="#b07a45"/><circle cx="80" cy="45" r="40" fill="none" stroke="#7a4b22" stroke-width="3"/><g fill="#4f8fc8"><circle cx="68" cy="21" r="5"/><circle cx="80" cy="21" r="5"/><circle cx="92" cy="21" r="5"/><circle cx="56" cy="33" r="5"/><circle cx="68" cy="33" r="5"/><circle cx="80" cy="33" r="5"/><circle cx="92" cy="33" r="5"/><circle cx="104" cy="33" r="5"/><circle cx="56" cy="45" r="5"/><circle cx="68" cy="45" r="5"/><circle cx="92" cy="45" r="5"/><circle cx="104" cy="45" r="5"/><circle cx="56" cy="57" r="5"/><circle cx="68" cy="57" r="5"/><circle cx="80" cy="57" r="5"/><circle cx="92" cy="57" r="5"/><circle cx="104" cy="57" r="5"/><circle cx="68" cy="69" r="5"/><circle cx="80" cy="69" r="5"/><circle cx="92" cy="69" r="5"/></g><circle cx="80" cy="45" r="4.5" fill="#4a2c12" stroke="#ffd166" stroke-width="2"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#173d2a"/><circle cx="80" cy="45" r="40" fill="#b07a45"/><circle cx="80" cy="45" r="40" fill="none" stroke="#7a4b22" stroke-width="3"/><g fill="#4f8fc8"><circle cx="68" cy="21" r="5"/><circle cx="80" cy="21" r="5"/><circle cx="92" cy="21" r="5"/><circle cx="56" cy="33" r="5"/><circle cx="68" cy="33" r="5"/><circle cx="80" cy="33" r="5"/><circle cx="92" cy="33" r="5"/><circle cx="104" cy="33" r="5"/><circle cx="56" cy="45" r="5"/><circle cx="68" cy="45" r="5"/><circle cx="92" cy="45" r="5"/><circle cx="104" cy="45" r="5"/><circle cx="56" cy="57" r="5"/><circle cx="68" cy="57" r="5"/><circle cx="80" cy="57" r="5"/><circle cx="92" cy="57" r="5"/><circle cx="104" cy="57" r="5"/><circle cx="68" cy="69" r="5"/><circle cx="80" cy="69" r="5"/><circle cx="92" cy="69" r="5"/></g><circle cx="80" cy="45" r="4.5" fill="#4a2c12" stroke="#ffd166" stroke-width="2"/></svg>
             <h2 class="pp-mode-title">● English</h2>
             <p class="pp-mode-text">The classic 33-hole cross, center empty. <span id="badge-0"></span></p>
             <button id="btn-board-0" class="pp-btn primary" type="button">Play English</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#2a1a10"/><circle cx="80" cy="45" r="40" fill="#a06a3a"/><circle cx="80" cy="45" r="40" fill="none" stroke="#6e421e" stroke-width="3"/><g fill="#4f8fc8"><circle cx="68" cy="21" r="5"/><circle cx="80" cy="21" r="5"/><circle cx="92" cy="21" r="5"/><circle cx="56" cy="33" r="5"/><circle cx="68" cy="33" r="5"/><circle cx="92" cy="33" r="5"/><circle cx="104" cy="33" r="5"/><circle cx="50" cy="45" r="5"/><circle cx="62" cy="45" r="5"/><circle cx="74" cy="45" r="5"/><circle cx="86" cy="45" r="5"/><circle cx="98" cy="45" r="5"/><circle cx="110" cy="45" r="5"/><circle cx="56" cy="57" r="5"/><circle cx="68" cy="57" r="5"/><circle cx="80" cy="57" r="5"/><circle cx="92" cy="57" r="5"/><circle cx="104" cy="57" r="5"/><circle cx="68" cy="69" r="5"/><circle cx="80" cy="69" r="5"/><circle cx="92" cy="69" r="5"/></g><circle cx="80" cy="33" r="4.5" fill="#4a2c12" stroke="#ffd166" stroke-width="2"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#173d2a"/><circle cx="80" cy="45" r="40" fill="#a06a3a"/><circle cx="80" cy="45" r="40" fill="none" stroke="#6e421e" stroke-width="3"/><g fill="#4f8fc8"><circle cx="68" cy="21" r="5"/><circle cx="80" cy="21" r="5"/><circle cx="92" cy="21" r="5"/><circle cx="56" cy="33" r="5"/><circle cx="68" cy="33" r="5"/><circle cx="92" cy="33" r="5"/><circle cx="104" cy="33" r="5"/><circle cx="50" cy="45" r="5"/><circle cx="62" cy="45" r="5"/><circle cx="74" cy="45" r="5"/><circle cx="86" cy="45" r="5"/><circle cx="98" cy="45" r="5"/><circle cx="110" cy="45" r="5"/><circle cx="56" cy="57" r="5"/><circle cx="68" cy="57" r="5"/><circle cx="80" cy="57" r="5"/><circle cx="92" cy="57" r="5"/><circle cx="104" cy="57" r="5"/><circle cx="68" cy="69" r="5"/><circle cx="80" cy="69" r="5"/><circle cx="92" cy="69" r="5"/></g><circle cx="80" cy="33" r="4.5" fill="#4a2c12" stroke="#ffd166" stroke-width="2"/></svg>
             <h2 class="pp-mode-title">■ European</h2>
             <p class="pp-mode-text">37 holes with extra corners, a harder board. <span id="badge-1"></span></p>
             <button id="btn-board-1" class="pp-btn primary" type="button">Play European</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#2a1a10"/><circle cx="80" cy="45" r="40" fill="#b07a45"/><circle cx="80" cy="45" r="40" fill="none" stroke="#7a4b22" stroke-width="3"/><g fill="#4f8fc8"><circle cx="72" cy="31" r="5.5"/><circle cx="88" cy="31" r="5.5"/><circle cx="64" cy="44" r="5.5"/><circle cx="80" cy="44" r="5.5"/><circle cx="96" cy="44" r="5.5"/><circle cx="56" cy="57" r="5.5"/><circle cx="72" cy="57" r="5.5"/><circle cx="88" cy="57" r="5.5"/><circle cx="104" cy="57" r="5.5"/><circle cx="48" cy="70" r="5.5"/><circle cx="64" cy="70" r="5.5"/><circle cx="80" cy="70" r="5.5"/><circle cx="96" cy="70" r="5.5"/><circle cx="112" cy="70" r="5.5"/></g><circle cx="80" cy="18" r="4.5" fill="#4a2c12" stroke="#ffd166" stroke-width="2"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#173d2a"/><circle cx="80" cy="45" r="40" fill="#b07a45"/><circle cx="80" cy="45" r="40" fill="none" stroke="#7a4b22" stroke-width="3"/><g fill="#4f8fc8"><circle cx="72" cy="31" r="5.5"/><circle cx="88" cy="31" r="5.5"/><circle cx="64" cy="44" r="5.5"/><circle cx="80" cy="44" r="5.5"/><circle cx="96" cy="44" r="5.5"/><circle cx="56" cy="57" r="5.5"/><circle cx="72" cy="57" r="5.5"/><circle cx="88" cy="57" r="5.5"/><circle cx="104" cy="57" r="5.5"/><circle cx="48" cy="70" r="5.5"/><circle cx="64" cy="70" r="5.5"/><circle cx="80" cy="70" r="5.5"/><circle cx="96" cy="70" r="5.5"/><circle cx="112" cy="70" r="5.5"/></g><circle cx="80" cy="18" r="4.5" fill="#4a2c12" stroke="#ffd166" stroke-width="2"/></svg>
             <h2 class="pp-mode-title">▲ Triangle</h2>
             <p class="pp-mode-text">15 holes, a quick warm-up with diagonal jumps. <span id="badge-2"></span></p>
             <button id="btn-board-2" class="pp-btn primary" type="button">Play Triangle</button>
@@ -116,6 +130,5 @@
   </main>
 
   <script src="game.js"></script>
-  <script src="ui/pewplay-estetica.js"></script>
 </body>
 </html>
